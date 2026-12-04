@@ -72,6 +72,7 @@ scripts/test.sh                         # test gate (pre-push hook, CI test): py
 scripts/pre-push.sh                     # PR hygiene (pre-push hook, CI pr-hygiene): one commit, CHANGELOG
 .venv/bin/python checks/coverage-ratchet.py --check   # coverage never below .coverage-baseline
 checks/secret-scan.sh --staged          # pre-commit secret gate
+.venv/bin/python scripts/gen-readme-graphics.py   # redraw docs/assets SVGs; hero counts from catalog
 GOVERNANCE_DIR=$PWD .venv/bin/python checks/run-verification.py --project .   # this repo's own /verify-compliance
 ```
 
