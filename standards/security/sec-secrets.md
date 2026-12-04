@@ -2,7 +2,7 @@
 id: SEC-SECRETS
 title: Secrets Management
 family: SEC
-version: 1.0.3
+version: 1.0.4
 status: active
 tiers:
   T1: required
@@ -52,7 +52,7 @@ verification:
     layer: A
     rules: [SEC-SECRETS-06]
     tiers: [T3, T4]
-last_review: 2026-07-22
+last_review: 2026-12-04
 ---
 
 # Secrets Management (SEC-SECRETS)
@@ -138,8 +138,11 @@ credential per consumer, so revocation is surgical.
 
 **Remediation:** scan hit on a real secret → rotate now (SEC-SECRETS-05), then remove and
 recommit · scan hit on a fixture → rename value to an obvious fake or add a scoped gitleaks
-allowlist entry with a comment · `.env` tracked → `git rm --cached .env`, add to
-`.gitignore`, rotate everything it contained.
+allowlist entry with a comment (a `.gitleaksignore` entry waives a working-tree finding only
+in its `path:rule:line` form, which waives that line for good, history included, so a new
+key written there later goes unreported; `sha:path:rule:line` waives one commit's finding) ·
+`.env` tracked → `git rm --cached .env`, add to `.gitignore`, rotate everything it
+contained.
 
 ## Worked Example
 
@@ -185,6 +188,7 @@ an SSM SecureString `/mytool/prod/anthropic-api-key`, and inject via the task de
 
 ## Changelog
 
+- **1.0.4** (2026-12-04) — Remediation: which `.gitleaksignore` form waives what, now that `secret-scan.sh` with gitleaks also scans the working tree (a `sha:path:rule:line` entry waives history only).
 - **1.0.3** (2026-11-04) — Adds `published: required` (ADR-0005): its risk ships with the package, so published packages apply it at T3 weight. No change for projects that aren't published packages.
 - **1.0.2** (2026-10-27) — Portability: framework check scripts referenced via `$GOVERNANCE_DIR` (exported by run-verification.py) instead of a hardcoded home-directory path.
 - **1.0.1** (2026-07-22) — Format-review fixes: attestations split to one entry per rule;

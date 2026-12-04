@@ -5,6 +5,30 @@ carry their own per-file changelogs.
 
 ## Unreleased
 
+- **`checks/secret-scan.sh` with gitleaks scans tracked files as they are now, not just
+  commits.** Tree mode ran `gitleaks detect`, which reads commits only, so a key in a
+  tracked file that was staged or edited but not yet committed passed the done gate. The
+  noncompliant fixture, whose `setup.sh` stages its files without committing, came back
+  clean (the built-in fallback caught it). gitleaks now also scans a copy of the tracked
+  files' working-tree content, the set the fallback reads, and still scans the history.
+  It scans a copy because it can't take a file list and doesn't honor `.gitignore`, so
+  `$TMPDIR` needs room for the tracked files. Both scans use the repo's `.gitleaks.toml`
+  (a relative `GITLEAKS_CONFIG` too) and `.gitleaksignore`. A working-tree finding is
+  waived only by a `path:rule:line` entry, which waives any finding of that rule on that
+  line for good, history included. An entry with its commit (the `sha:path:rule:line`
+  form `gitleaks detect` prints) waives that commit's finding only, so a finding waived
+  only that way is reported by the working-tree scan until a path entry is added (the
+  scan points this out). An `[extend] path` in the config must name a tracked file, or the
+  scan fails.
+  In tree mode, a gitleaks failure such as a broken `.gitleaks.toml` now exits 2
+  (incomplete) rather than 1 (findings). So does a `git ls-files` failure other than "not
+  a git repository", such as CI's "dubious ownership" refusal, which left an empty file
+  list that both scanners reported clean. Two smaller fixes:
+  - A tracked path such as `-e` can no longer be read as a grep option.
+  - The contract tests had only ever run the fallback. SEC-SECRETS's contract and its
+    hostile trees now also run under gitleaks when it is installed. Their fake key was a
+    low-entropy repeat that gitleaks ignores, and has been replaced.
+
 ## 0.4.0 — 2026-11-07
 
 - **AI-EVALS 1.1.0**: two holes Devin Review found after #49 merged. A suite that

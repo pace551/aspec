@@ -200,9 +200,9 @@
     "version": "1.1.0"
   },
   "SEC-SECRETS": {
-    "hash": "03908ed617ecb3b29647aadb27a2b3268e9ac493d4575f0cddf2612101e48220",
-    "last_review": "2026-07-22",
-    "version": "1.0.3"
+    "hash": "1bb477bd9c7c1f8f3715b6b0f606f663009db1bf1340170c802d1200323583ca",
+    "last_review": "2026-12-04",
+    "version": "1.0.4"
   },
   "SEC-SUPPLY": {
     "hash": "bf4a447c02c2bb8de0f0b7a6345b414ce49b3db099d1853be5c5a6cf63df78a7",
