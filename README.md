@@ -15,7 +15,7 @@
 **Rules your Claude Code agent follows by default, and a definition of "done" that a script
 decides, not the model.**
 
-`68 standards · 4 risk tiers · 5 slash commands · runs inside Claude Code · no service, no telemetry`
+`68 standards · 4 risk tiers · 5 slash commands · runs locally`
 
 > **New here?** The [field guide](https://pace551.github.io/aspec/field-guide.html) is the
 > visual tour; [`docs/GUIDE.md`](docs/GUIDE.md) is the hands-on walkthrough.
