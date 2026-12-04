@@ -29,6 +29,7 @@ standards:
 waivers: []
 external_action_approvals:
   - {action: "push branches and open pull requests on github.com/pace551/aspec", granted: 2026-10-28}
+  - {action: "enable GitHub Pages (main, /docs) on github.com/pace551/aspec", granted: 2026-12-04}
 pii_inventory: n/a
 last_verified: 2026-11-05
 attestations:
@@ -132,7 +133,8 @@ This manifest governs the ASPEC framework repo itself, not a project that uses i
   only — client ID in the `RELEASE_APP_CLIENT_ID` repository variable, private key in
   the `RELEASE_APP_PRIVATE_KEY` Actions secret. Rotate the key in the App's settings and
   replace the secret; nothing is stored locally.
-- **Approvals (C7):** pushing branches and opening PRs (2026-10-28). The maintainer
+- **Approvals (C7):** pushing branches and opening PRs (2026-10-28); enabling GitHub Pages
+  from `main` `/docs` to serve the field guide (2026-12-04). The maintainer
   approves and merges every PR, release-please's included. The 2026-11-04 approval to
   squash-merge clean PRs was withdrawn on 2026-11-05, after #38 was merged while a
   non-required CodeQL check was still pending.

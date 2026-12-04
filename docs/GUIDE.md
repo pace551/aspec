@@ -4,7 +4,7 @@
 
 ASPEC makes every Claude Code deliverable secure, tested, observable, and maintainable
 **by rule rather than by mood** — scaled to how much the project matters. This guide is
-the human walkthrough. The README is the elevator pitch; this is how you actually live
+the human walkthrough. The README is the overview; this is how you actually live
 with it.
 
 ---

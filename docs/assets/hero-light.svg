@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="t d">
+<title id="t">ASPEC: Agent Safety, Performance, Enforcement &amp; Compliance</title>
+<desc id="d">Governance for Claude Code: rules your agent follows by default, and a definition of done that a script decides. 68 standards, 412 numbered rules, 4 risk tiers, 5 slash commands, 3 enforcement layers.</desc>
+<style>
+  .serif{font-family:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif} .sans{font-family:system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif} .mono{font-family:ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace}
+  .ink{fill:#1B2320} .muted{fill:#3E4E47} .accent{fill:#0A5A4A}
+  .fail{fill:#8B2E26}
+</style>
+<rect x="0.5" y="0.5" width="1199" height="359" rx="10" fill="#F6F8F7" stroke="#C8D1CC"/>
+<text x="56" y="74" class="mono accent" font-size="14" letter-spacing="2.4">GOVERNANCE FOR CLAUDE CODE</text>
+<text x="52" y="156" class="serif ink" font-size="92" font-weight="600" letter-spacing="2">ASPEC</text>
+<text x="56" y="200" class="sans muted" font-size="22">Agent Safety, Performance, Enforcement &amp; Compliance</text>
+<text x="56" y="238" class="sans ink" font-size="19">Rules your agent follows by default, and a definition of “done”</text>
+<text x="56" y="263" class="sans ink" font-size="19">that a script decides, not the model.</text>
+<line x1="56" y1="290" x2="1144" y2="290" stroke="#C8D1CC"/>
+<text x="56" y="330" class="serif ink" font-size="28" font-weight="600">68</text>
+<text x="102" y="329" class="mono muted" font-size="12" letter-spacing="1.2">STANDARDS</text>
+<text x="235" y="330" class="serif ink" font-size="28" font-weight="600">412</text>
+<text x="299" y="329" class="mono muted" font-size="12" letter-spacing="1.2">NUMBERED RULES</text>
+<text x="477" y="330" class="serif ink" font-size="28" font-weight="600">4</text>
+<text x="505" y="329" class="mono muted" font-size="12" letter-spacing="1.2">RISK TIERS</text>
+<text x="647" y="330" class="serif ink" font-size="28" font-weight="600">5</text>
+<text x="675" y="329" class="mono muted" font-size="12" letter-spacing="1.2">SLASH COMMANDS</text>
+<text x="853" y="330" class="serif ink" font-size="28" font-weight="600">3</text>
+<text x="881" y="329" class="mono muted" font-size="12" letter-spacing="1.2">ENFORCEMENT LAYERS</text>
+<rect x="800" y="52" width="344" height="212" rx="6" fill="#FFFFFF" stroke="#C8D1CC"/>
+<rect x="800" y="52" width="344" height="34" rx="6" fill="#EDF2EF"/>
+<rect x="800" y="80" width="344" height="6" fill="#EDF2EF"/>
+<line x1="800" y1="86" x2="1144" y2="86" stroke="#C8D1CC"/>
+<text x="816" y="74" class="mono muted" font-size="13">/verify-compliance</text>
+<rect x="816" y="103" width="52" height="21" rx="3" fill="#E3EFEA"/>
+<text x="842" y="118" class="mono accent" font-size="12" font-weight="600" text-anchor="middle">PASS</text>
+<text x="882" y="118" class="mono ink" font-size="14">SEC-SECRETS-01</text>
+<rect x="816" y="131" width="52" height="21" rx="3" fill="#E3EFEA"/>
+<text x="842" y="146" class="mono accent" font-size="12" font-weight="600" text-anchor="middle">PASS</text>
+<text x="882" y="146" class="mono ink" font-size="14">TST-RATCHET-01</text>
+<rect x="816" y="159" width="52" height="21" rx="3" fill="#E3EFEA"/>
+<text x="842" y="174" class="mono accent" font-size="12" font-weight="600" text-anchor="middle">PASS</text>
+<text x="882" y="174" class="mono ink" font-size="14">STK-PY-03</text>
+<rect x="816" y="187" width="52" height="21" rx="3" fill="#E3EFEA"/>
+<text x="842" y="202" class="mono accent" font-size="12" font-weight="600" text-anchor="middle">PASS</text>
+<text x="882" y="202" class="mono ink" font-size="14">STK-PY-04</text>
+<rect x="816" y="215" width="52" height="21" rx="3" fill="#E3EFEA"/>
+<text x="842" y="230" class="mono accent" font-size="12" font-weight="600" text-anchor="middle">PASS</text>
+<text x="882" y="230" class="mono ink" font-size="14">DEV-GIT-01</text>
+<text x="1128" y="250" class="mono accent" font-size="13" font-weight="600" text-anchor="end">done</text>
+</svg>

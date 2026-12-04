@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="452" viewBox="0 0 960 452" role="img" aria-labelledby="t d">
+<title id="t">The verify gate catches an f-string SQL injection</title>
+<desc id="d">run-verification.py on the noncompliant fixture prints verify-compliance tier T2 FAIL (6). The STK-PY-04 row fails because bandit reports B608, possible SQL injection, at src/badproj/__init__.py line 9. After the query is parameterized the STK-PY-04 row passes and the count drops to FAIL (5); the other rows stay red until fixed.</desc>
+<style>
+  .serif{font-family:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif} .sans{font-family:system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif} .mono{font-family:ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace}
+  .ink{fill:#E4EAE7} .muted{fill:#A3B0AA} .accent{fill:#5CC4A8}
+  .fail{fill:#E08A7E}
+  .spass{opacity:0}
+  @keyframes showfail{0%,44%{opacity:1}50%,94%{opacity:0}100%{opacity:1}}
+  @keyframes showpass{0%,44%{opacity:0}50%,94%{opacity:1}100%{opacity:0}}
+  .sfail{animation:showfail 12s ease-in-out infinite}
+  .spass{animation:showpass 12s ease-in-out infinite}
+  @media (prefers-reduced-motion: reduce){.sfail{animation:none;opacity:1}.spass{animation:none;opacity:0}}
+</style>
+<rect x="0.5" y="0.5" width="959" height="451" rx="10" fill="#1C2422" stroke="#2A342F"/>
+<path d="M0.5 40 V10.5 a10 10 0 0 1 10 -10 H949.5 a10 10 0 0 1 10 10 V40 Z" fill="#202A26"/>
+<line x1="0.5" y1="40" x2="959.5" y2="40" stroke="#2A342F"/>
+<circle cx="24" cy="20" r="6" fill="#2A342F"/>
+<circle cx="44" cy="20" r="6" fill="#2A342F"/>
+<circle cx="64" cy="20" r="6" fill="#2A342F"/>
+<text x="480.0" y="25" class="mono muted" font-size="12.5" text-anchor="middle">run-verification.py on examples/noncompliant-fixture · condensed</text>
+<text x="28" y="72" class="mono muted" font-size="12.5">src/badproj/__init__.py</text>
+<rect x="24" y="82" width="912" height="34" rx="4" fill="#202A26"/>
+<g class="sfail"><text x="36" y="104" class="mono muted" font-size="14">9</text><text x="64" y="104" class="mono fail" font-size="14">cur = conn.execute(f"SELECT * FROM users WHERE id = {user_id}")</text></g>
+<g class="spass"><text x="36" y="104" class="mono muted" font-size="14">9</text><text x="64" y="104" class="mono accent" font-size="14">cur = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,))</text></g>
+<text x="28" y="152" class="mono muted" font-size="13.5">$ .venv/bin/python checks/run-verification.py --project /tmp/badproj</text>
+<text x="28" y="182" class="mono ink" font-size="14" font-weight="600">verify-compliance · tier T2 · </text>
+<g class="sfail"><text x="280.9" y="182" class="mono fail" font-size="14" font-weight="600">FAIL (6)</text></g>
+<g class="spass"><text x="280.9" y="182" class="mono fail" font-size="14" font-weight="600">FAIL (5)</text></g>
+<rect x="38" y="199" width="58" height="21" rx="3" fill="#392420"/><text x="67" y="214" class="mono" font-size="13" font-weight="600" text-anchor="middle" fill="#E08A7E">FAIL</text><text x="108" y="214" class="mono ink" font-size="13.5">STK-PY-05 — waiver expired 2026-07-10</text>
+<rect x="38" y="227" width="58" height="21" rx="3" fill="#392420"/><text x="67" y="242" class="mono" font-size="13" font-weight="600" text-anchor="middle" fill="#E08A7E">FAIL</text><text x="108" y="242" class="mono ink" font-size="13.5">STK-PY-03 — .venv/bin/ruff check .</text>
+<g class="sfail"><rect x="38" y="255" width="58" height="21" rx="3" fill="#392420"/><text x="67" y="270" class="mono" font-size="13" font-weight="600" text-anchor="middle" fill="#E08A7E">FAIL</text><text x="108" y="270" class="mono ink" font-size="13.5">STK-PY-04 — bandit -r src -q</text></g>
+<g class="spass"><rect x="38" y="255" width="58" height="21" rx="3" fill="#1E332C"/><text x="67" y="270" class="mono" font-size="13" font-weight="600" text-anchor="middle" fill="#5CC4A8">PASS</text><text x="108" y="270" class="mono ink" font-size="13.5">STK-PY-04 — bandit -r src -q</text></g>
+<rect x="38" y="283" width="58" height="21" rx="3" fill="#1E332C"/><text x="67" y="298" class="mono" font-size="13" font-weight="600" text-anchor="middle" fill="#5CC4A8">PASS</text><text x="108" y="298" class="mono ink" font-size="13.5">STK-PY-02 — pytest -q</text>
+<rect x="38" y="311" width="58" height="21" rx="3" fill="#392420"/><text x="67" y="326" class="mono" font-size="13" font-weight="600" text-anchor="middle" fill="#E08A7E">FAIL</text><text x="108" y="326" class="mono ink" font-size="13.5">STK-PY-02 — coverage 66.67% is below baseline 90.00%</text>
+<text x="108" y="350" class="mono muted" font-size="13">… 7 more rows and 7 pending attestations</text>
+<g class="sfail"><rect x="24" y="374" width="912" height="62" rx="4" fill="#392420"/><text x="40" y="399" class="mono fail" font-size="13.5">&gt;&gt; Issue: [B608:hardcoded_sql_expressions] Possible SQL injection</text><text x="40" y="421" class="mono fail" font-size="13.5">   CWE: CWE-89 · Location: src/badproj/__init__.py:9:23</text></g>
+<g class="spass"><rect x="24" y="374" width="912" height="62" rx="4" fill="#1E332C"/><text x="40" y="399" class="mono accent" font-size="13.5">Query parameterized: STK-PY-04 now passes.</text><text x="40" y="421" class="mono accent" font-size="13.5">The other rows stay red until they're fixed too.</text></g>
+</svg>
