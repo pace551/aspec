@@ -23,13 +23,23 @@ from __future__ import annotations
 import contextlib
 import functools
 import re
+import shutil
 import subprocess
 import unittest
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import yaml
-from hostile_tree import EXCLUDED_DIRS, GITIGNORE, HOSTILE_DIR, can_lock, clean_env, tree
+from hostile_tree import (
+    EXCLUDED_DIRS,
+    GITIGNORE,
+    HOSTILE_DIR,
+    can_lock,
+    clean_env,
+    fake_aws_key,
+    path_with,
+    tree,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
@@ -82,11 +92,6 @@ def workflow(*jobs: str) -> str:
         f"  {j}:\n    runs-on: ubuntu-latest\n    steps: [{{run: 'true'}}]\n" for j in jobs
     )
     return f"on: push\njobs:\n{body}"
-
-
-def fake_aws_key() -> str:
-    # built at runtime so this file holds no secret-shaped literal
-    return "AKIA" + "Q7" * 8
 
 
 CONTRACTS: dict[str, Contract] = {
@@ -655,36 +660,53 @@ class ContractTests(unittest.TestCase):
         else:
             self.assertNotEqual(proc.returncode, 0, detail)
 
+    def check_contract(self, key: str, c: Contract) -> None:
+        with self.subTest(key=key, case="bad"):
+            self.expect(self.run_case(key, c, c.bad, bad=True), passes=False, finding=True)
+        if c.good is not None:
+            with self.subTest(key=key, case="good"):
+                self.expect(self.run_case(key, c, c.good, git=c.good_git), passes=True)
+        with self.subTest(key=key, case="empty"):
+            self.expect(self.run_case(key, c, {}), passes=c.empty_passes)
+
+    def check_hostile_tree(self, key: str, c: Contract) -> None:
+        bad_dir = c.lock or str(Path(next(p for p in c.bad if " " in p)).parent)
+        with self.subTest(key=key, case="unreadable dir holding the bad file"):
+            self.expect(self.run_case(key, c, c.bad, bad=True, lock=(bad_dir,)), passes=False)
+        # one passing tree with every obstacle a scan must step around: unreadable,
+        # gitignored node_modules/ and .venv/ holding bad copies, and a symlink loop
+        good = c.good or {}
+        extra = {".gitignore": GITIGNORE + (good.get(".gitignore") or "")}
+        for d in EXCLUDED_DIRS:
+            extra.update({f"{d}/pkg/{Path(p).name}": body for p, body in c.bad.items()})
+        with self.subTest(key=key, case="unreadable excluded dirs, symlink loop, nested repos"):
+            self.expect(
+                self.run_case(key, c, good, extra=extra, lock=EXCLUDED_DIRS, loop=True),
+                passes=bool(c.good) or c.empty_passes,
+            )
+
     def test_contracts(self):
         for key, c in sorted(CONTRACTS.items()):
-            with self.subTest(key=key, case="bad"):
-                self.expect(self.run_case(key, c, c.bad, bad=True), passes=False, finding=True)
-            if c.good is not None:
-                with self.subTest(key=key, case="good"):
-                    self.expect(self.run_case(key, c, c.good, git=c.good_git), passes=True)
-            with self.subTest(key=key, case="empty"):
-                self.expect(self.run_case(key, c, {}), passes=c.empty_passes)
+            self.check_contract(key, c)
 
     def test_hostile_trees(self):
         if not can_lock():
             self.skipTest("root can read any directory")
         for key, c in sorted(CONTRACTS.items()):
-            if not c.walks:
-                continue
-            bad_dir = c.lock or str(Path(next(p for p in c.bad if " " in p)).parent)
-            with self.subTest(key=key, case="unreadable dir holding the bad file"):
-                self.expect(self.run_case(key, c, c.bad, bad=True, lock=(bad_dir,)), passes=False)
-            # one passing tree with every obstacle a scan must step around: unreadable,
-            # gitignored node_modules/ and .venv/ holding bad copies, and a symlink loop
-            good = c.good or {}
-            extra = {".gitignore": GITIGNORE + (good.get(".gitignore") or "")}
-            for d in EXCLUDED_DIRS:
-                extra.update({f"{d}/pkg/{Path(p).name}": body for p, body in c.bad.items()})
-            with self.subTest(key=key, case="unreadable excluded dirs, symlink loop, nested repos"):
-                self.expect(
-                    self.run_case(key, c, good, extra=extra, lock=EXCLUDED_DIRS, loop=True),
-                    passes=bool(c.good) or c.empty_passes,
-                )
+            if c.walks:
+                self.check_hostile_tree(key, c)
+
+    @unittest.skipUnless(shutil.which("gitleaks"), "gitleaks not installed")
+    def test_secret_scan_contract_under_gitleaks(self):
+        # the contracts run on SYSTEM_PATH, which rarely has gitleaks, so they test
+        # secret-scan.sh's fallback; its gitleaks branch once passed what the fallback
+        # caught (test_secret_scan.py)
+        key = "SEC-SECRETS#0"
+        with path_with("gitleaks", SYSTEM_PATH) as path:
+            c = replace(CONTRACTS[key], path=path)
+            self.check_contract(key, c)
+            if can_lock():
+                self.check_hostile_tree(key, c)
 
 
 if __name__ == "__main__":
