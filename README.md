@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/pace551/aspec/actions/workflows/framework.yml"><img alt="framework CI" src="https://github.com/pace551/aspec/actions/workflows/framework.yml/badge.svg"></a>
-  <a href="LICENSE"><img alt="License: BSL 1.1" src="https://img.shields.io/badge/license-BSL%201.1-0A5A4A"></a>
+  <a href="https://github.com/pace551/aspec/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/pace551/aspec?color=26516E&label=version"></a>
   <img alt="Built for Claude Code" src="https://img.shields.io/badge/built%20for-Claude%20Code-0A5A4A">
 </p>
 
