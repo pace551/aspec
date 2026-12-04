@@ -1,3 +1,7 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ASPEC — field guide</title>
 <style>
   :root {
@@ -202,10 +206,10 @@
   the project actually matters, and a hard, deterministic definition of "done."</p>
   <div class="stats">
     <div class="stat"><b>68</b><span>standards</span></div>
-    <div class="stat"><b>403</b><span>numbered rules</span></div>
+    <div class="stat"><b>412</b><span>numbered rules</span></div>
     <div class="stat"><b>4</b><span>tiers</span></div>
     <div class="stat"><b>5</b><span>slash-command skills</span></div>
-    <div class="stat"><b>17</b><span>check scripts</span></div>
+    <div class="stat"><b>22</b><span>check scripts</span></div>
     <div class="stat"><b>3</b><span>enforcement layers</span></div>
   </div>
 </header>
@@ -323,7 +327,7 @@
     <div class="dg-row">
       <div class="dg-box">
         <b>Standards corpus <span class="mono">standards/ · 11 families</span></b>
-        <p>SEC · TST · ARC · STK · INF · OPS · DEV · UX · DATA · AI · LEG. 403 rules with permanent IDs,
+        <p>SEC · TST · ARC · STK · INF · OPS · DEV · UX · DATA · AI · LEG. 412 rules with permanent IDs,
         per-tier applicability, runnable verification, worked examples, anti-patterns.</p>
       </div>
       <div class="dg-box">
@@ -333,7 +337,7 @@
       </div>
       <div class="dg-box">
         <b>Scaffolds &amp; CI <span class="mono">templates/</span></b>
-        <p>12 stack scaffolds + CI fragments (lint, test, ratchet, gitleaks, SAST, SCA, IaC scan, axe,
+        <p>11 stack scaffolds + CI fragments (lint, test, ratchet, gitleaks, SAST, SCA, IaC scan, axe,
         Lighthouse, license audit) composed per tier by <code>/bootstrap-repo</code>.</p>
       </div>
     </div>
@@ -341,9 +345,9 @@
   <p class="caption">Everything above lives in one dedicated git repo; projects carry only their GOVERNANCE.md.</p>
 
   <h3>The load-bearing trick: selective loading</h3>
-  <p>Sixty-seven standards ≈ 14k lines — no agent can carry that. So <em>context scope</em> and
+  <p>Sixty-eight standards ≈ 14k lines — no agent can carry that. So <em>context scope</em> and
   <em>enforcement scope</em> are deliberately different. In context: the constitution plus rule-level
-  detail for only the stack- and trigger-matched standards (measured worst case ≈ 10.8k tokens for a
+  detail for only the stack- and trigger-matched standards (≈ 10.5k tokens measured for a
   T4 full-stack product). Enforced: <strong>everything pinned</strong>, whether or not the session ever read it.
   You cannot dodge a rule by not loading it.</p>
 </section>
@@ -389,7 +393,8 @@ verification:              # executed by /verify-compliance; exit 0 = pass
 ## Verification → Worked Example → Anti-Patterns → Changelog</code></pre>
   <p>A framework linter (<code>lint-framework.py</code>) holds all 68 files to this schema — every rule
   required at any tier must be backed by a hard/gate check or an explicit attestation marker. The
-  linter itself is mutation-tested, because a green linter you've never seen fail proves nothing.</p>
+  linter has its own tests, including inputs it must reject, because a green linter you've never
+  seen fail proves nothing.</p>
 </section>
 
 <section>
@@ -540,11 +545,11 @@ waivers:
     <li><strong>Own CI:</strong> the repo runs its self-lint, script lint, shell syntax checks, and a
     full-history gitleaks scan on every push.</li>
     <li><strong>Negative fixture:</strong> a generator builds a deliberately broken project (hardcoded
-    key, f-string SQL, coverage below baseline, expired waiver) and the test asserts the verifier fails
-    it citing the exact rule IDs — then flips when one violation is fixed.</li>
-    <li><strong>Verified examples:</strong> one small real project per stack, each run green through its
-    own gates (Python, TypeScript, Go, Next.js, Vite+React, HTMX; Rust and SwiftUI written, pending
-    local toolchains).</li>
+    key, f-string SQL, coverage below baseline, expired waiver) to run the verifier against by hand: it fails, citing
+    rule IDs, and fixing one violation flips its row to PASS.</li>
+    <li><strong>Worked examples:</strong> one small real project per stack (Python, TypeScript, Go,
+    Next.js, Vite+React, HTMX, Rust, SwiftUI), each with its own <code>GOVERNANCE.md</code> and gate
+    scripts; the SwiftUI example also runs in this repo's CI.</li>
   </ul>
 </section>
 
@@ -573,7 +578,11 @@ bash checks/install.sh
 #      default: ~/Documents/Obsidian/Personal
 #      enter 'none' if you don't use Obsidian — learnings capture is skipped
 
-# 3. Point Claude Code at the framework (writes ~/.claude/CLAUDE.md)
+# 3. Point Claude Code at the framework (writes ~/.claude/CLAUDE.md).
+#    It replaces the whole file, without a backup, if the file mentions
+#    ASPEC; if you keep your own instructions there, paste the pointer
+#    block from checks/install.sh into it by hand instead,
+#    with $GOV set to your clone's path.
 bash checks/install.sh --global-claude
 
 # 4. Wire the global hooks (optional — adds the blocking pre-write
@@ -619,11 +628,11 @@ rm -rf ~/aspec/.venv
 # Remove skills
 rm -rf ~/.claude/skills/{govern,bootstrap-repo,verify-compliance,harvest-learnings,evolve-standards}
 
-# Remove global CLAUDE.md (or edit it to remove the governance block)
-rm ~/.claude/CLAUDE.md
+# Remove the ASPEC pointer block from ~/.claude/CLAUDE.md
+# (delete the file only if nothing else is in it)
 
-# Remove hooks — restore from the timestamped backup
-cp ~/.claude/settings.json.bak.YYYYMMDDHHMMSS ~/.claude/settings.json</code></pre>
+# Remove hooks: delete the two ASPEC hook entries from ~/.claude/settings.json
+# (a .bak.* file from a later --hooks run already contains them)</code></pre>
 </section>
 
 <section>
@@ -644,15 +653,18 @@ cp ~/.claude/settings.json.bak.YYYYMMDDHHMMSS ~/.claude/settings.json</code></pr
   --stacks typescript,nextjs,web --brief-text "public guestbook" --mode brief
 
 # watch the gate fail correctly, citing rule IDs
-bash examples/noncompliant-fixture/setup.sh /tmp/badproj --install
-.venv/bin/python checks/run-verification.py --project /tmp/badproj
+fixture_dir=$(mktemp -d)   # fresh directory: setup.sh overwrites what it writes
+bash examples/noncompliant-fixture/setup.sh "$fixture_dir" --install
+GOVERNANCE_DIR=$PWD .venv/bin/python checks/run-verification.py --project "$fixture_dir"
 
 # hold the framework to its own schema
 .venv/bin/python checks/lint-framework.py</code></pre>
 </section>
 
 <p class="footnote">Deep dive:
-<span class="mono">docs/GUIDE.md</span> · design records: <span class="mono">decisions/ADR-0001…0003</span> ·
-67 standards / 403 rules / ~14k lines of corpus, built and verified 2026-07, hooks wired 2026-08.</p>
+<a href="https://github.com/pace551/aspec/blob/main/docs/GUIDE.md">docs/GUIDE.md</a> ·
+design records: <a href="https://github.com/pace551/aspec/tree/main/decisions">decisions/</a> ·
+source: <a href="https://github.com/pace551/aspec">github.com/pace551/aspec</a> ·
+68 standards / 412 rules / ~14k lines of corpus.</p>
 
 </div>

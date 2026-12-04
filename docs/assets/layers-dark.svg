@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="250" viewBox="0 0 1000 250" role="img" aria-labelledby="t d">
+<title id="t">Three enforcement layers</title>
+<desc id="d">H, hooks: block the action, such as a file write containing a live secret or a failing push. G, gates: block done; CI jobs and /verify-compliance checks. A, attestations: advisory rules need an explicit yes or no in GOVERNANCE.md.</desc>
+<style>
+  .serif{font-family:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif} .sans{font-family:system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif} .mono{font-family:ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace}
+  .ink{fill:#E4EAE7} .muted{fill:#A3B0AA} .accent{fill:#5CC4A8}
+  .fail{fill:#E08A7E}
+</style>
+<rect x="0.5" y="0.5" width="319.0" height="249" rx="6" fill="#1C2422" stroke="#2A342F"/>
+<path d="M0.5 6.5 a6 6 0 0 1 6 -6 H313.5 a6 6 0 0 1 6 6 V4 H0.5 Z" fill="#5CC4A8"/>
+<rect x="0.5" y="0.5" width="319.0" height="4" rx="2" fill="#5CC4A8"/>
+<rect x="20.5" y="24" width="40" height="40" rx="5" fill="#1E332C"/>
+<text x="40.5" y="52" class="mono accent" font-size="22" font-weight="700" text-anchor="middle">H</text>
+<text x="74.5" y="42" class="sans ink" font-size="18" font-weight="650">Hooks</text>
+<text x="74.5" y="62" class="sans accent" font-size="14" font-weight="600">block the action</text>
+<text x="20.5" y="98" class="sans muted" font-size="14">A Claude Code hook refuses a Write or</text>
+<text x="20.5" y="119" class="sans muted" font-size="14">Edit that contains a live-secret pattern.</text>
+<text x="20.5" y="140" class="sans muted" font-size="14">Git hooks refuse secret commits and</text>
+<text x="20.5" y="161" class="sans muted" font-size="14">failing pushes.</text>
+<rect x="20.5" y="200" width="279.0" height="30" rx="4" fill="#202A26"/>
+<text x="32.5" y="220" class="mono ink" font-size="13">pre-write-secret-scan.sh</text>
+<rect x="340.5" y="0.5" width="319.0" height="249" rx="6" fill="#1C2422" stroke="#2A342F"/>
+<path d="M340.5 6.5 a6 6 0 0 1 6 -6 H653.5 a6 6 0 0 1 6 6 V4 H340.5 Z" fill="#5CC4A8"/>
+<rect x="340.5" y="0.5" width="319.0" height="4" rx="2" fill="#5CC4A8"/>
+<rect x="360.5" y="24" width="40" height="40" rx="5" fill="#1E332C"/>
+<text x="380.5" y="52" class="mono accent" font-size="22" font-weight="700" text-anchor="middle">G</text>
+<text x="414.5" y="42" class="sans ink" font-size="18" font-weight="650">Gates</text>
+<text x="414.5" y="62" class="sans accent" font-size="14" font-weight="600">block “done”</text>
+<text x="360.5" y="98" class="sans muted" font-size="14">CI jobs and /verify-compliance checks:</text>
+<text x="360.5" y="119" class="sans muted" font-size="14">lint, tests, coverage ratchet, gitleaks,</text>
+<text x="360.5" y="140" class="sans muted" font-size="14">SAST, dependency audit. A failing</text>
+<text x="360.5" y="161" class="sans muted" font-size="14">check means the task isn't finished.</text>
+<rect x="360.5" y="200" width="279.0" height="30" rx="4" fill="#202A26"/>
+<text x="372.5" y="220" class="mono ink" font-size="13">run-verification.py → exit 1</text>
+<rect x="680.5" y="0.5" width="319.0" height="249" rx="6" fill="#1C2422" stroke="#2A342F"/>
+<path d="M680.5 6.5 a6 6 0 0 1 6 -6 H993.5 a6 6 0 0 1 6 6 V4 H680.5 Z" fill="#5CC4A8"/>
+<rect x="680.5" y="0.5" width="319.0" height="4" rx="2" fill="#5CC4A8"/>
+<rect x="700.5" y="24" width="40" height="40" rx="5" fill="#1E332C"/>
+<text x="720.5" y="52" class="mono accent" font-size="22" font-weight="700" text-anchor="middle">A</text>
+<text x="754.5" y="42" class="sans ink" font-size="18" font-weight="650">Attestations</text>
+<text x="754.5" y="62" class="sans accent" font-size="14" font-weight="600">put drift on record</text>
+<text x="700.5" y="98" class="sans muted" font-size="14">Advisory rules need an explicit yes or</text>
+<text x="700.5" y="119" class="sans muted" font-size="14">no in GOVERNANCE.md. Saying no is</text>
+<text x="700.5" y="140" class="sans muted" font-size="14">allowed; saying nothing is not.</text>
+<rect x="700.5" y="200" width="279.0" height="30" rx="4" fill="#202A26"/>
+<text x="712.5" y="220" class="mono ink" font-size="13">followed: false  # with a note</text>
+</svg>
