@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import contextlib
 import os
+import shutil
 import subprocess  # nosec B404 - fixed git argv, no shell (test helper)
 import tempfile
 from collections.abc import Iterator
@@ -30,6 +31,12 @@ EXCLUDED_DIRS = ("node_modules", ".venv")
 GITIGNORE = "".join(f"{d}/\n" for d in EXCLUDED_DIRS)
 
 
+def fake_aws_key() -> str:
+    """An AWS-key-shaped fake that both secret scanners flag. Built at runtime so no file
+    holds a secret-shaped literal; varied, since gitleaks skips a low-entropy repeat."""
+    return "AKIA" + "Z3XK7QPW" + "2MRT5VNB"
+
+
 def clean_env(**extra: str) -> dict[str, str]:
     """os.environ without GIT_* variables (a hook's GIT_DIR would redirect the throwaway
     repo's git commands to the real one), plus overrides."""
@@ -39,6 +46,18 @@ def clean_env(**extra: str) -> dict[str, str]:
 def can_lock() -> bool:
     """chmod 000 stops nobody when running as root."""
     return os.geteuid() != 0
+
+
+@contextlib.contextmanager
+def path_with(tool: str, base: str) -> Iterator[str]:
+    """A PATH of base plus one installed tool and nothing else from the caller's PATH, so
+    a test picks which optional scanner a check sees (e.g. gitleaks vs. its fallback)."""
+    found = shutil.which(tool)
+    if not found:
+        raise FileNotFoundError(tool)
+    with tempfile.TemporaryDirectory() as bindir:
+        Path(bindir, tool).symlink_to(found)
+        yield f"{bindir}:{base}"
 
 
 class Tree:

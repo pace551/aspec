@@ -19,7 +19,7 @@ standards:
   - {id: SEC-CRYPTO, version: 1.0.2}
   - {id: SEC-INPUT, version: 1.0.2}
   - {id: SEC-SAST, version: 1.1.0}
-  - {id: SEC-SECRETS, version: 1.0.3}
+  - {id: SEC-SECRETS, version: 1.0.4}
   - {id: SEC-SUPPLY, version: 1.0.3}
   - {id: STK-PY, version: 1.0.5}
   - {id: TST-FIXTURES, version: 1.0.2}

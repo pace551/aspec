@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-11-06",
+  "generated": "2026-12-04",
   "constitution": [
     "constitution/CONSTITUTION.md",
     "constitution/tiers.md"
@@ -1444,7 +1444,7 @@
       "id": "SEC-SECRETS",
       "title": "Secrets Management",
       "family": "SEC",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "status": "active",
       "tiers": {
         "T1": "required",
@@ -1470,9 +1470,9 @@
         "A",
         "G"
       ],
-      "last_review": "2026-07-22",
+      "last_review": "2026-12-04",
       "path": "standards/security/sec-secrets.md",
-      "tokens_est": 2199
+      "tokens_est": 2311
     },
     {
       "id": "SEC-SUPPLY",
