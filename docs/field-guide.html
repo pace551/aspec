@@ -577,12 +577,12 @@ bash checks/install.sh
 #      (used by /harvest-learnings and /evolve-standards)
 #      default: ~/Documents/Obsidian/Personal
 #      enter 'none' if you don't use Obsidian — learnings capture is skipped
+#      no terminal (CI, a script)? pass --vault PATH or --vault none
 
-# 3. Point Claude Code at the framework (writes ~/.claude/CLAUDE.md).
-#    It replaces the whole file, without a backup, if the file mentions
-#    ASPEC; if you keep your own instructions there, paste the pointer
-#    block from checks/install.sh into it by hand instead,
-#    with $GOV set to your clone's path.
+# 3. Point Claude Code at the framework: adds a pointer block to
+#    ~/.claude/CLAUDE.md between <!-- ASPEC:BEGIN --> and
+#    <!-- ASPEC:END --> markers. Your own instructions in the file are
+#    kept; an existing file is backed up (CLAUDE.md.bak.*) before a change.
 bash checks/install.sh --global-claude
 
 # 4. Wire the global hooks (optional — adds the blocking pre-write
@@ -590,7 +590,8 @@ bash checks/install.sh --global-claude
 bash checks/install.sh --hooks</code></pre>
   <p>Each step is idempotent — re-run <code>install.sh</code> after pulling updates to refresh
   installed skills and hooks and to sync the <code>.venv</code> to the pinned versions. Paths are stored in <code>~/.claude/aspec.json</code> and won't
-  be re-prompted on subsequent runs. The canonical skill sources in the repo use
+  be re-prompted on subsequent runs (a <code>none</code> answer included); you're asked
+  again only if the stored vault is no longer usable (say, the directory was moved). The canonical skill sources in the repo use
   placeholders (<code>$GOV</code>, <code>$VAULT</code>) that get resolved to your actual
   paths at install time.</p>
 
@@ -601,7 +602,7 @@ bash checks/install.sh --hooks</code></pre>
         <td>A <code>.venv</code> (Python 3.11+, pinned PyYAML) that the skills and standards run ASPEC's scripts on, and five skills (<code>/govern</code>, <code>/verify-compliance</code>, <code>/bootstrap-repo</code>, <code>/harvest-learnings</code>, <code>/evolve-standards</code>) with paths resolved from your clone location and vault path, saved to <code>~/.claude/aspec.json</code></td>
         <td><code>&lt;clone&gt;/.venv</code>, <code>~/.claude/skills/</code></td></tr>
     <tr><td><code>--global-claude</code></td>
-        <td>A small <code>CLAUDE.md</code> that tells Claude Code to run <code>/govern</code> before chunky tasks and <code>/verify-compliance</code> before declaring done — the always-on pointer that makes the framework apply everywhere</td>
+        <td>A small pointer block in <code>CLAUDE.md</code> that tells Claude Code to run <code>/govern</code> before chunky tasks and <code>/verify-compliance</code> before declaring done — the always-on pointer that makes the framework apply everywhere. It sits between <code>&lt;!-- ASPEC:BEGIN --&gt;</code> and <code>&lt;!-- ASPEC:END --&gt;</code> markers and only that block, while it holds the text install wrote, is ever rewritten (an edited one is refused, not overwritten); the rest of the file is kept, and an existing file is backed up first</td>
         <td><code>~/.claude/CLAUDE.md</code></td></tr>
     <tr><td><code>--hooks</code></td>
         <td>A <code>PreToolUse</code> hook that blocks writes containing live-secret patterns (the only blocking hook — deliberately narrow), and a <code>SessionStart</code> hook that prints a one-line governance banner in repos with a <code>GOVERNANCE.md</code></td>
@@ -628,8 +629,8 @@ rm -rf ~/aspec/.venv
 # Remove skills
 rm -rf ~/.claude/skills/{govern,bootstrap-repo,verify-compliance,harvest-learnings,evolve-standards}
 
-# Remove the ASPEC pointer block from ~/.claude/CLAUDE.md
-# (delete the file only if nothing else is in it)
+# Remove the ASPEC pointer block from ~/.claude/CLAUDE.md: delete from
+# <!-- ASPEC:BEGIN --> to <!-- ASPEC:END --> (or the file, if that's all it holds)
 
 # Remove hooks: delete the two ASPEC hook entries from ~/.claude/settings.json
 # (a .bak.* file from a later --hooks run already contains them)</code></pre>

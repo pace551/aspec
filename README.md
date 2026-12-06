@@ -181,18 +181,21 @@ GOVERNANCE_DIR=$PWD .venv/bin/python checks/run-verification.py --project "$fixt
 ### Install
 
 ```bash
-bash checks/install.sh          # venv + the five skills
-bash checks/install.sh --hooks  # optional: blocking secret hook + session banner
+bash checks/install.sh                  # venv + the five skills
+bash checks/install.sh --global-claude  # point Claude Code at the framework
+bash checks/install.sh --hooks          # optional: blocking secret hook + session banner
 ```
 
-Then point Claude Code at the framework: with no `~/.claude/CLAUDE.md`, run
-`bash checks/install.sh --global-claude`. Otherwise paste the pointer block from
-`checks/install.sh` into your file, with `$GOV` set to your clone's path: `--global-claude`
-replaces, without a backup, any file that mentions ASPEC.
+`--global-claude` adds a short pointer block to `~/.claude/CLAUDE.md`, between
+`<!-- ASPEC:BEGIN -->` and `<!-- ASPEC:END -->` markers. The rest of the file stays as it
+is: install updates only that block, backs the file up before any change, and changes
+nothing when the block is current. If the text between the markers isn't what install
+wrote (you edited it), install refuses and leaves the file alone.
 
 > [!NOTE]
 > The first run asks for an Obsidian vault path for `/harvest-learnings`. Obsidian is
-> optional: enter `none` to skip learnings capture.
+> optional: enter `none` to skip learnings capture. Your answer is remembered. With no
+> terminal to ask (CI, a script), pass `--vault PATH` or `--vault none`.
 
 Re-run `install.sh` after updates.
 
@@ -208,7 +211,7 @@ and briefs the session. At the end, `/verify-compliance` decides whether the wor
 | `<clone>/.venv` | Python 3.11+ venv, pinned dependencies | always |
 | `~/.claude/skills/` | The five skills, with your paths filled in | always |
 | `~/.claude/aspec.json` | Your clone and vault paths | always |
-| `~/.claude/CLAUDE.md` | A short pointer to the constitution; replaces the whole file if it mentions ASPEC or "governance framework" | `--global-claude` |
+| `~/.claude/CLAUDE.md` | A short pointer to the constitution, between `ASPEC:BEGIN`/`END` markers; the rest of the file is kept, and an existing file is backed up before a change | `--global-claude` |
 | `~/.claude/settings.json` | A PreToolUse and a SessionStart hook; backs up an existing file first | `--hooks` |
 
 It never touches your projects. Uninstall:
@@ -216,7 +219,7 @@ It never touches your projects. Uninstall:
 ```bash
 rm -rf ~/.claude/skills/{govern,bootstrap-repo,verify-compliance,harvest-learnings,evolve-standards}
 rm ~/.claude/aspec.json
-# remove the ASPEC pointer block from ~/.claude/CLAUDE.md
+# delete from <!-- ASPEC:BEGIN --> to <!-- ASPEC:END --> in ~/.claude/CLAUDE.md
 # --hooks: remove the two ASPEC hook entries from ~/.claude/settings.json
 rm -rf <clone>                # includes the venv
 ```
