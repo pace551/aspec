@@ -31,7 +31,7 @@ external_action_approvals:
   - {action: "push branches and open pull requests on github.com/pace551/aspec", granted: 2026-10-28}
   - {action: "enable GitHub Pages (main, /docs) on github.com/pace551/aspec", granted: 2026-12-04}
 pii_inventory: n/a
-last_verified: 2026-11-05
+last_verified: 2026-12-07
 attestations:
   - {rule_id: AI-SECURITY-01, followed: false, note: "not audited: skills and hooks haven't been reviewed for untrusted-content handling; no code here calls an LLM", date: 2026-11-03}
   - {rule_id: AI-SECURITY-02, followed: false, note: "not audited: the repo ships no agent tool set of its own; Claude Code permission settings live outside it", date: 2026-11-03}
@@ -53,14 +53,14 @@ attestations:
   - {rule_id: TST-FIXTURES-03, followed: true, note: "no network libraries in tests (grep); git tests use local file:// remotes", date: 2026-11-03}
   - {rule_id: TST-FIXTURES-04, followed: false, note: "only the tests added this session (release-prep, git-gate) were checked: they build per-test data; older tests not audited", date: 2026-11-03}
   - {rule_id: TST-FIXTURES-05, followed: true, note: "no flaky test observed", date: 2026-11-03}
-  - {rule_id: TST-POLICY-01, followed: true, note: "xargs fix began with failing tests: test_xargs_null.py (3 standards cmds passed a noncompliant spaced path, step-1 search found no spaced notes, lint missed -P0 and rejected -n 1 -0) and test_scan_spaced_paths.py (both scanners split spaced paths before their linters; then, per Devin, passed with exit 0 when find could not read a directory, and failed on an unreadable excluded dir)", date: 2026-11-05}
-  - {rule_id: TST-POLICY-02, followed: true, note: "release-prep.py (#21) was written test-first", date: 2026-11-03}
+  - {rule_id: TST-POLICY-01, followed: true, note: "install.sh fix began with failing tests in checks/test_install.py: a re-run after `none` with stdin closed exited 1 with empty stderr, and --global-claude replaced a CLAUDE.md that named ASPEC (also reproduced by hand against the old script); each review finding got a failing test before its fix", date: 2026-12-06}
+  - {rule_id: TST-POLICY-02, followed: true, note: "checks/install-files.py (merge/render) was written against MergeUnitTests that failed first", date: 2026-12-06}
   - {rule_id: TST-POLICY-03, followed: true, note: "scripts/*.sh are glue over existing gates; run directly, plus negative runs (Python 3.9 only, ruff violation)", date: 2026-11-03}
   - {rule_id: TST-POLICY-05, followed: true, note: "no coverage percentage gate anywhere in this repo's CI (grep)", date: 2026-11-03}
-  - {rule_id: TST-VERIFY-01, followed: true, note: "lint (scripts/lint.sh), unit tests (scripts/test.sh), hooks on the real commit and push, then run-verification", date: 2026-11-03}
-  - {rule_id: TST-VERIFY-02, followed: true, note: "release.yml App token exercised by its real run: release PR #39 opened as aspec-release[bot], its framework CI started without an approval click, and the release-date amend committed as the App bot (run 42081910035); #38's xargs fix ran on the real vault through the installed skill", date: 2026-11-05}
+  - {rule_id: TST-VERIFY-01, followed: true, note: "install.sh fix: scripts/lint.sh, shellcheck, scripts/test.sh (449 passed), coverage ratchet, build-index --check, pre-push hygiene, then run-verification", date: 2026-12-06}
+  - {rule_id: TST-VERIFY-02, followed: true, note: "install.sh fix: install.sh run for real against throwaway HOMEs (tests), and install-files.py claude-md run on a copy of the maintainer's real legacy CLAUDE.md; the real ~/.claude was not touched", date: 2026-12-06}
   - {rule_id: TST-VERIFY-03, followed: true, note: "gate commands come from CLAUDE.md and mirror framework.yml", date: 2026-11-03}
-  - {rule_id: TST-VERIFY-04, followed: true, note: "the PR description lists what ran and what didn't", date: 2026-11-05}
+  - {rule_id: TST-VERIFY-04, followed: true, note: "install.sh fix: the PR description lists what ran and what didn't (real ~/.claude not migrated by this session)", date: 2026-12-06}
   - {rule_id: DEV-CI-03, followed: true, note: "no infra dirs and no web surface, so iac-scan, a11y and lighthouse don't apply", date: 2026-11-04}
   - {rule_id: DEV-CI-04, followed: true, note: "the 'Protect main' ruleset requires the gate checks on every PR; no bypassed merge in #13-#32", date: 2026-11-04}
   - {rule_id: DEV-DEPS-01, followed: false, note: "toolchain pinned exactly in pyproject.toml, but transitive dependencies aren't locked (no lockfile yet)", date: 2026-11-04}
@@ -70,10 +70,10 @@ attestations:
   - {rule_id: DEV-DEPS-06, followed: false, note: "no monthly /evolve-standards fast-lane run yet", date: 2026-11-04}
   - {rule_id: DEV-GIT-05, followed: false, note: "every change since #4 went through a PR (the ruleset now requires it); the 2026-09-15 bootstrap commits went straight to main", date: 2026-11-04}
   - {rule_id: DEV-GIT-06, followed: true, note: "this period's PRs (#13-#32) each carry what changed, why, and a test plan with results", date: 2026-11-04}
-  - {rule_id: DEV-REVIEW-01, followed: false, note: "nothing merged before 2026-11-05 got the T3 /code-review high rung: the bootstrap commits, #1-#40 (author PRs had self-review and most had Devin Review; Dependabot and release PRs only CI). Since then CLAUDE.md requires it before every push and on bot PRs. Flipping this also needs the DEV-REVIEW remediation: a retroactive review of everything merged before 2026-11-05, with follow-up fixes", date: 2026-11-05}
-  - {rule_id: DEV-REVIEW-02, followed: false, note: "/security-review not yet run. No auth or crypto here, but run-verification.py runs each standard's verification cmd in the user's project, and the scanners and hooks run there too; since 2026-11-05 CLAUDE.md requires /security-review on changes to those. Flipping this also needs a retroactive /security-review of earlier changes to those surfaces (e.g. #12, #36, #38)", date: 2026-11-05}
-  - {rule_id: DEV-REVIEW-03, followed: true, note: "every Devin finding and flag on #17-#32 was fixed or answered on the PR", date: 2026-11-04}
-  - {rule_id: DEV-REVIEW-04, followed: true, note: "script bugfixes (#21, #25, #29, #31) began with failing tests", date: 2026-11-04}
+  - {rule_id: DEV-REVIEW-01, followed: false, note: "nothing merged before 2026-11-05 got the T3 /code-review high rung: the bootstrap commits, #1-#40 (author PRs had self-review and most had Devin Review; Dependabot and release PRs only CI). Since then CLAUDE.md requires it before every push and on bot PRs (#62 got it on the branch, then on each fixup delta). Flipping this also needs the DEV-REVIEW remediation: a retroactive review of everything merged before 2026-11-05, with follow-up fixes", date: 2026-12-07}
+  - {rule_id: DEV-REVIEW-02, followed: false, note: "No auth or crypto here, but run-verification.py runs each standard's verification cmd in the user's project, and the scanners and hooks run there too; since 2026-11-05 CLAUDE.md requires /security-review on changes to those (#62's install.sh changes got it: no findings). Flipping this also needs a retroactive /security-review of earlier changes to those surfaces (e.g. #12, #36, #38)", date: 2026-12-07}
+  - {rule_id: DEV-REVIEW-03, followed: true, note: "install.sh fix (#62): every /code-review and Devin Review finding fixed with a test or declined with a reason; each listed with its outcome in the PR description", date: 2026-12-07}
+  - {rule_id: DEV-REVIEW-04, followed: true, note: "install.sh fix: both bugs reproduced by failing tests before the fix", date: 2026-12-06}
   - {rule_id: LEG-LICENSING-02, followed: true, note: "no copyleft dependency: license metadata of all 37 toolchain packages checked", date: 2026-11-04}
   - {rule_id: LEG-LICENSING-03, followed: true, note: "BSL 1.1 LICENSE at the root", date: 2026-11-04}
   - {rule_id: LEG-LICENSING-04, followed: true, note: "no bundled fonts, icons or images", date: 2026-11-04}

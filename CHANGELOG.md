@@ -28,6 +28,38 @@ carry their own per-file changelogs.
   - The contract tests had only ever run the fallback. SEC-SECRETS's contract and its
     hostile trees now also run under gitleaks when it is installed. Their fake key was a
     low-entropy repeat that gitleaks ignores, and has been replaced.
+- **`checks/install.sh --global-claude` no longer overwrites `~/.claude/CLAUDE.md`.** It
+  replaced the whole file, with no backup, whenever the file mentioned ASPEC or
+  "governance framework", so a personal CLAUDE.md that named ASPEC lost everything else
+  in it. The pointer block now sits between `<!-- ASPEC:BEGIN -->` and
+  `<!-- ASPEC:END -->` markers, and install manages only that block. It replaces the
+  marked block, migrates the unmarked block earlier versions wrote by replacing it where
+  it stands, or appends the block to a file that has neither. Either block is replaced
+  only while its text is what install wrote apart from the path (the README used to have
+  users paste it by hand), so install never overwrites text the user wrote, wherever the
+  block sits in the file. Markers around anything else (an edited block, or the markers
+  shown in an example), broken markers, two blocks, or an edited unmarked block are
+  refused, not edited, and the message says how to fix it. It makes a timestamped
+  `CLAUDE.md.bak.*` before any change, leaves a file that is already current untouched,
+  and keeps a CRLF file's line endings and a leading byte-order mark. A refusal no
+  longer stops the install: `--hooks` still runs, and install exits 1 at the end. A
+  failed write names the backup that holds the file as it was.
+- **A `none` vault answer is remembered, and install no longer dies without a word when
+  it has no input.** A stored `none` failed the "is it a directory" test, so `install.sh`
+  asked for the vault again on every run. With nothing on stdin (CI, a scripted
+  re-install), the prompt's `read` hit EOF and `set -e` ended the script silently. A new
+  `--vault PATH|none` flag sets the answer without a prompt. With no flag, no usable
+  stored answer and no input, install now exits 2 with a message that names the flag. A
+  stored path that no longer exists, or is relative, is asked for again. An answer must be `none` or an
+  existing directory: a terminal user is asked again, and piped input exits 2. `~` is
+  expanded, including in a value stored by an older version, and relative paths are
+  stored as absolute ones.
+  Two path-handling fixes in the same lines: the config's path is passed to Python as an
+  argument rather than spliced into its source, so a `HOME` containing a quote no longer
+  loses the stored answer; and skills are rendered by `checks/install-files.py` instead of
+  `sed`, so a vault or clone path containing `|`, `&` or `\` is written verbatim. A skill
+  directory in `~/.claude/skills` that is a symlink into the clone is skipped, rather
+  than having its canonical template overwritten.
 
 ## 0.4.0 — 2026-11-07
 

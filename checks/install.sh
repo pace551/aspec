@@ -2,13 +2,21 @@
 # install.sh — install ASPEC (Agent Safety, Performance, Enforcement & Compliance).
 #
 #   checks/install.sh              install/refresh skills into ~/.claude/skills (safe, default)
-#   checks/install.sh --global-claude   also write ~/.claude/CLAUDE.md governance pointer
+#   checks/install.sh --vault PATH|none
+#                                  set the Obsidian vault (an existing directory) or turn
+#                                  learnings capture off; needed on a first run with no input
+#   checks/install.sh --global-claude   also put the ASPEC pointer block in
+#                                  ~/.claude/CLAUDE.md, between <!-- ASPEC:BEGIN/END -->
+#                                  markers; the rest of the file is left as it is, and a
+#                                  timestamped backup is made before any change
 #   checks/install.sh --hooks      also wire hooks into ~/.claude/settings.json
 #                                  (BLOCKING secret-scan hook — run only with explicit
 #                                  user consent; makes a timestamped settings backup)
 #
-# On first run, writes ~/.claude/aspec.json with resolved paths (governance repo,
-# Obsidian vault). Skills are templated with these paths at install time so the
+# Writes ~/.claude/aspec.json with resolved paths (governance repo, Obsidian vault).
+# The vault comes from --vault, else the stored answer (a directory that still exists,
+# or `none`), else a prompt read from stdin; with no input to read, it exits 2 and
+# names --vault. Skills are templated with these paths at install time so the
 # canonical sources in skills/ stay portable.
 #
 # Idempotent; canonical sources stay in this repo (edit here, re-run to propagate).
@@ -19,34 +27,102 @@ SKILLS_DST="$HOME/.claude/skills"
 CONFIG="$HOME/.claude/aspec.json"
 DO_CLAUDE=false
 DO_HOOKS=false
-for arg in "$@"; do
-  case "$arg" in
+VAULT_FLAG=""
+VAULT_FLAG_SET=false
+while [ $# -gt 0 ]; do
+  case "$1" in
     --global-claude) DO_CLAUDE=true ;;
     --hooks) DO_HOOKS=true ;;
-    *) echo "install.sh: unknown flag $arg" >&2; exit 2 ;;
+    --vault)
+      [ $# -ge 2 ] || { echo "install.sh: --vault needs PATH or none" >&2; exit 2; }
+      VAULT_FLAG=$2; VAULT_FLAG_SET=true; shift ;;
+    --vault=*) VAULT_FLAG=${1#--vault=}; VAULT_FLAG_SET=true ;;
+    *) echo "install.sh: unknown flag $1" >&2; exit 2 ;;
   esac
+  shift
 done
 
-# --- config (first run or paths changed) ---
+# --- config: resolve the vault ---
+# A usable answer is `none` or an absolute path to a directory that exists.
+vault_usable() { [ "$1" = none ] || { [ "${1#/}" != "$1" ] && [ -d "$1" ]; }; }
+# The logical path keeps a symlinked vault's readable name, but `..` after a symlink
+# resolves differently there than in [ -d ]; use the physical path when they disagree.
+absolute_dir() {
+  local logical physical
+  logical=$(CDPATH="" cd -- "$1" && pwd) || return 1
+  physical=$(CDPATH="" cd -P -- "$1" && pwd -P) || return 1
+  if [ "$(CDPATH="" cd -P -- "$logical" 2>/dev/null && pwd -P)" = "$physical" ]; then
+    printf '%s\n' "$logical"
+  else
+    printf '%s\n' "$physical"
+  fi
+}
+expand_tilde() {
+  # The quoted ~ patterns are on purpose: they match a literal ~ in a typed answer or a
+  # --vault=~/x value, which the shell never expanded.
+  # shellcheck disable=SC2088
+  case "$1" in
+    "~") printf '%s\n' "$HOME" ;;
+    "~/"*) printf '%s\n' "$HOME/${1#\~/}" ;;
+    *) printf '%s\n' "$1" ;;
+  esac
+}
+no_vault() {
+  echo "install.sh: $1" >&2
+  echo "  Re-run with --vault PATH (an existing directory) or --vault none." >&2
+  exit 2
+}
+
 VAULT_PATH=""
 if [ -f "$CONFIG" ]; then
-  VAULT_PATH=$(python3 -c "import json; print(json.load(open('$CONFIG')).get('obsidian_vault',''))" 2>/dev/null || true)
+  VAULT_PATH=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1])).get("obsidian_vault") or "")' \
+    "$CONFIG" 2>/dev/null || true)
+  # Older versions stored the raw answer, so it may start with ~.
+  VAULT_PATH=$(expand_tilde "$VAULT_PATH")
 fi
 
-if [ -z "$VAULT_PATH" ] || [ ! -d "$VAULT_PATH" ]; then
+if $VAULT_FLAG_SET; then
+  [ -n "$VAULT_FLAG" ] || no_vault "--vault needs PATH or none."
+  VAULT_FLAG=$(expand_tilde "$VAULT_FLAG")
+  if [ "$VAULT_FLAG" = none ]; then
+    VAULT_PATH=none
+  elif [ -d "$VAULT_FLAG" ]; then
+    VAULT_PATH=$(absolute_dir "$VAULT_FLAG") || no_vault "--vault $VAULT_FLAG: can't enter it."
+  else
+    no_vault "--vault $VAULT_FLAG: not a directory."
+  fi
+elif ! vault_usable "$VAULT_PATH"; then
   DEFAULT_VAULT="$HOME/Documents/Obsidian/Personal"
+  STALE_WHY=""
+  if [ -n "$VAULT_PATH" ]; then
+    case "$VAULT_PATH" in
+      /*) STALE_WHY="the stored vault $VAULT_PATH no longer exists" ;;
+      *) STALE_WHY="the stored vault $VAULT_PATH is not an absolute path" ;;
+    esac
+    echo "install.sh: $STALE_WHY." >&2
+  fi
   echo "ASPEC needs your Obsidian vault path for /harvest-learnings and /evolve-standards."
   echo "  (leave blank to use: $DEFAULT_VAULT)"
   echo "  (enter 'none' if you don't use Obsidian — learnings capture will be skipped)"
-  printf "  Vault path: "
-  read -r VAULT_INPUT
-  if [ "$VAULT_INPUT" = "none" ]; then
-    VAULT_PATH="none"
-  elif [ -n "$VAULT_INPUT" ]; then
-    VAULT_PATH="$VAULT_INPUT"
-  else
-    VAULT_PATH="$DEFAULT_VAULT"
-  fi
+  while :; do
+    printf "  Vault path: "
+    VAULT_INPUT=""
+    # EOF with nothing typed: no one to ask (CI, a script, stdin closed). A last line
+    # without a newline still counts as an answer.
+    if ! read -r VAULT_INPUT && [ -z "$VAULT_INPUT" ]; then
+      echo
+      if [ -n "$STALE_WHY" ]; then
+        no_vault "$STALE_WHY, and there is no input to ask for another."
+      fi
+      no_vault "no Obsidian vault configured, and no input to ask for one."
+    fi
+    VAULT_INPUT=$(expand_tilde "${VAULT_INPUT:-$DEFAULT_VAULT}")
+    if [ "$VAULT_INPUT" = none ]; then VAULT_PATH=none; break; fi
+    if [ -d "$VAULT_INPUT" ] && VAULT_PATH=$(absolute_dir "$VAULT_INPUT"); then break; fi
+    echo "  not a directory you can enter: $VAULT_INPUT" >&2
+    # Piped answers can't be corrected; only a person at a terminal gets another try.
+    [ -t 0 ] || no_vault "vault path $VAULT_INPUT is not a directory you can enter."
+  done
 fi
 
 mkdir -p "$(dirname "$CONFIG")"
@@ -103,42 +179,24 @@ else
 fi
 
 # --- skills (templated with resolved paths) ---
+# Rendered by install-files.py with the paths as argv: sed would read |, & or \ in a
+# path as its own syntax.
 mkdir -p "$SKILLS_DST"
-INBOX="$VAULT_PATH/Inbox"
 for skill in govern bootstrap-repo verify-compliance harvest-learnings evolve-standards; do
   mkdir -p "$SKILLS_DST/$skill"
-  sed \
-    -e "s|\\\$GOV|$GOV|g" \
-    -e "s|\\\$VAULT|$VAULT_PATH|g" \
-    -e "s|\\\$INBOX|$INBOX|g" \
-    "$GOV/skills/$skill/SKILL.md" > "$SKILLS_DST/$skill/SKILL.md"
-  echo "installed skill: /$skill"
+  "$VENV_PY" "$GOV/checks/install-files.py" skill \
+    "$GOV/skills/$skill/SKILL.md" "$SKILLS_DST/$skill/SKILL.md" "$GOV" "$VAULT_PATH"
 done
 
 # --- global CLAUDE.md ---
+# Only the pointer block install wrote is ASPEC's: install-files.py replaces it (between
+# the markers, or unmarked as older versions wrote it) only while its text is what install
+# wrote, appends it otherwise, and backs up first.
+# A refusal doesn't stop the install: the remaining steps run, then it exits 1.
+CLAUDE_REFUSED=false
 if $DO_CLAUDE; then
-  TARGET="$HOME/.claude/CLAUDE.md"
-  if [ -f "$TARGET" ] && ! grep -q "ASPEC\|governance framework" "$TARGET"; then
-    echo "install.sh: $TARGET exists and is not governance-managed — not overwriting" >&2
-  else
-    cat > "$TARGET" <<EOFCLAUDE
-# Global rules — ASPEC (Agent Safety, Performance, Enforcement & Compliance)
-
-Every task is governed by ASPEC at
-\`$GOV\` (this file is its only always-on pointer).
-
-1. The Constitution applies to every task, every tier: read
-   \`$GOV/constitution/CONSTITUTION.md\` before substantive work.
-2. Before any chunky task (multi-file change, new project, deploy, anything with side
-   effects): run \`/govern\` to classify the tier and load the applicable standards.
-3. Work is DONE only when \`/verify-compliance\` passes for the project's tier
-   (Constitution C2). Never declare done while it fails.
-4. In a repo with a \`GOVERNANCE.md\`, honor its pins, waivers, and approvals.
-5. Governance friction (missing/wrong/heavy rule) → \`/harvest-learnings\`, never ad-hoc
-   standard edits.
-EOFCLAUDE
-    echo "wrote $TARGET"
-  fi
+  "$VENV_PY" "$GOV/checks/install-files.py" claude-md "$HOME/.claude/CLAUDE.md" "$GOV" ||
+    CLAUDE_REFUSED=true
 fi
 
 # --- hooks ---
@@ -184,4 +242,8 @@ EOF
 fi
 
 echo "to run verification commands by hand: export GOVERNANCE_DIR=\"$GOV\""
+if $CLAUDE_REFUSED; then
+  echo "install.sh: finished, but $HOME/.claude/CLAUDE.md was not updated (see above)" >&2
+  exit 1
+fi
 echo "install.sh: done"
