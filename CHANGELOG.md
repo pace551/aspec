@@ -5,6 +5,8 @@ carry their own per-file changelogs.
 
 ## Unreleased
 
+## 0.4.1 — 2026-12-08
+
 - **`checks/secret-scan.sh` with gitleaks scans tracked files as they are now, not just
   commits.** Tree mode ran `gitleaks detect`, which reads commits only, so a key in a
   tracked file that was staged or edited but not yet committed passed the done gate. The
