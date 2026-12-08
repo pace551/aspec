@@ -1,0 +1,74 @@
+# Installs, lints, typechecks, tests, builds and audits the JS worked examples
+# (examples/nextjs, examples/typescript, examples/vite-react). framework.yml covers only
+# the Python toolchain, so without this a Dependabot npm bump that broke an example, or
+# left a high/critical advisory in its lockfile, still showed all green. Each example
+# runs the commands its CLAUDE.md and its stack's CI template name, the audit included
+# (SEC-SUPPLY-01; templates/ci/typescript.yml audits with --omit=dev, per STK-TS-05).
+# The audit also runs weekly, so an advisory published against an unchanged lockfile
+# still surfaces, and it runs even when an earlier step fails.
+# PR runs execute the PR's dependency code (lint, test and build all load it), so the
+# job holds nothing worth stealing: `pull_request` (never pull_request_target), a
+# read-only token that checkout doesn't persist, no secrets, no dependency cache.
+# --ignore-scripts only skips install hooks, which none of the examples need.
+# Runs on changes to an example or this workflow, and weekly; not a required check.
+name: js-examples
+on:
+  push:
+    branches: [main]
+    paths:
+      - examples/nextjs/**
+      - examples/typescript/**
+      - examples/vite-react/**
+      - .github/workflows/js-examples.yml
+  pull_request:
+    paths:
+      - examples/nextjs/**
+      - examples/typescript/**
+      - examples/vite-react/**
+      - .github/workflows/js-examples.yml
+  schedule:
+    - cron: "23 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  example:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - example: nextjs
+            audit: npm audit --audit-level=high
+          - example: typescript
+            audit: npm audit --omit=dev --audit-level=high
+          - example: vite-react
+            audit: npm audit --audit-level=high
+    defaults:
+      run:
+        working-directory: examples/${{ matrix.example }}
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: examples/${{ matrix.example }}/.nvmrc
+          package-manager-cache: false
+      - name: install (npm ci, no lifecycle scripts)
+        run: npm ci --ignore-scripts
+      - name: lint (scripts/lint.sh)
+        run: npm run lint
+      - name: typecheck (tsc --noEmit)
+        run: npm run typecheck
+      - name: test (scripts/test.sh)
+        run: npm test
+      - name: build
+        run: npm run build
+      - name: audit (SEC-SUPPLY-01, the stack template's command)
+        if: ${{ !cancelled() }}
+        run: ${{ matrix.audit }}
