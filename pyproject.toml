@@ -16,7 +16,7 @@ dependencies = []
 runtime = ["pyyaml==6.0.4"]
 dev = [
   {include-group = "runtime"},
-  "ruff==0.17.6",
+  "ruff==0.17.7",
   "bandit==1.9.4",
   "pip-audit==2.10.1",
   "pytest==9.2.0",
