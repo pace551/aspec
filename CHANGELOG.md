@@ -5,6 +5,8 @@ carry their own per-file changelogs.
 
 ## Unreleased
 
+## 0.4.2 — 2026-12-21
+
 - **The `vite-react` worked example clears a critical vite advisory.** Its lockfile
   pinned `vite` 7.3.7, which the network-exposed dev-server RCE advisory
   (GHSA-p4f5-76q4-ffq7) covers in its 7.0.0–7.3.7 range, so the `js-examples` audit went
