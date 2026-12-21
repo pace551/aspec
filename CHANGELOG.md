@@ -5,6 +5,16 @@ carry their own per-file changelogs.
 
 ## Unreleased
 
+- **The `vite-react` worked example clears a critical vite advisory.** Its lockfile
+  pinned `vite` 7.3.7, which the network-exposed dev-server RCE advisory
+  (GHSA-p4f5-76q4-ffq7) covers in its 7.0.0–7.3.7 range, so the `js-examples` audit went
+  red once the advisory was published. An `npm audit fix` (lockfile only, package.json
+  untouched, all within the declared semver ranges) moves vite to 7.3.8 and the
+  transitive `semver` to 6.3.2 / 7.8.6. The example's lint, typecheck, test and build
+  still pass unchanged. The `nextjs` and `typescript` examples, which the same advisory
+  covers in a separate 8.3.0–8.3.6 range, are cleared by Dependabot's vite 8.3.5 → 8.4.4
+  bump in #68.
+
 ## 0.4.1 — 2026-12-08
 
 - **`checks/secret-scan.sh` with gitleaks scans tracked files as they are now, not just
